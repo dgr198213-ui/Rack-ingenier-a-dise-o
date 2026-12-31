@@ -1,5 +1,6 @@
 import type { RackInstance, RackParams } from '../types'
 import { COMMON_PARAM_KEYS, PARAM_LABELS, RACK_TYPE_LABELS, TYPE_PARAM_KEYS } from '../catalog'
+import { STEEL_PROFILES, checkRackStructure } from '../structural'
 
 interface Props {
   rack: RackInstance | null
@@ -20,6 +21,7 @@ export default function PropertiesPanel({ rack, onRename, onUpdateParams, onRota
   }
 
   const keys = [...COMMON_PARAM_KEYS, ...TYPE_PARAM_KEYS[rack.type]]
+  const structure = checkRackStructure(rack.type, rack.params)
 
   return (
     <aside className="properties">
@@ -47,6 +49,30 @@ export default function PropertiesPanel({ rack, onRename, onUpdateParams, onRota
           />
         </label>
       ))}
+      <label className="field">
+        {PARAM_LABELS.beamProfile}
+        <select
+          value={rack.params.beamProfile}
+          onChange={(e) => onUpdateParams(rack.id, { beamProfile: e.target.value })}
+        >
+          {STEEL_PROFILES.map((profile) => (
+            <option key={profile.name} value={profile.name}>
+              {profile.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className={`structural ${structure.ok ? 'ok' : 'fail'}`}>
+        <strong>Verificación estructural simplificada</strong>
+        <span>
+          σ {structure.stressMPa.toFixed(0)} MPa · flecha {structure.deflectionMm.toFixed(1)} /{' '}
+          {structure.deflectionLimitMm.toFixed(1)} mm
+        </span>
+        <span>
+          Utilización {Math.round(structure.utilization * 100)} % · {structure.ok ? 'Cumple' : 'No cumple'}
+        </span>
+        <small>No sustituye un análisis FEA validado.</small>
+      </div>
       <button className="secondary" onClick={() => onRotate(rack.id)}>
         Rotar 90°
       </button>

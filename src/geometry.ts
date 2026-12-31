@@ -59,7 +59,7 @@ export function palletCapacity(type: RackType, p: RackParams): number {
   }
 }
 
-function levelHeights(p: RackParams): number[] {
+export function rackLevelHeights(p: RackParams): number[] {
   const spacing = p.frameHeight / (p.levels + 1)
   return Array.from({ length: p.levels }, (_, i) => (i + 1) * spacing)
 }
@@ -88,7 +88,7 @@ function selectiveBoxes(p: RackParams): Box3D[] {
   const beamT = m(BEAM_THICK_MM)
   const d = m(p.frameDepth)
   const len = m(p.bayWidth)
-  for (const yMm of levelHeights(p)) {
+  for (const yMm of rackLevelHeights(p)) {
     const y = m(yMm)
     for (let b = 0; b < p.bays; b++) {
       const cx = m(b * p.bayWidth + p.bayWidth / 2)
@@ -104,7 +104,7 @@ function deepLaneBoxes(p: RackParams): Box3D[] {
   const depth = Math.max(p.frameDepth, p.depthPallets * PALLET_DEPTH_MM)
   const rail = m(RAIL_MM)
   const d = m(depth)
-  for (const yMm of levelHeights(p)) {
+  for (const yMm of rackLevelHeights(p)) {
     const y = m(yMm)
     for (let b = 0; b < p.bays; b++) {
       for (const frac of [0.25, 0.75]) {
@@ -127,7 +127,7 @@ function cantileverBoxes(p: RackParams): Box3D[] {
   for (const xMm of bayXs(p)) {
     boxes.push({ position: [m(xMm), h / 2, columnZ], size: [col, h, col] })
   }
-  for (const yMm of levelHeights(p)) {
+  for (const yMm of rackLevelHeights(p)) {
     const y = m(yMm)
     for (const xMm of bayXs(p)) {
       const x = m(xMm)

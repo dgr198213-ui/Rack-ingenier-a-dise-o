@@ -61,6 +61,25 @@ button {
   color: #111827;
 }
 
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 6px 16px;
+  background: #374151;
+}
+
+.toolbar .view-toggle button {
+  background: #4b5563;
+  border-color: #6b7280;
+}
+
+.toolbar .view-toggle button.active {
+  background: #f9fafb;
+  color: #111827;
+}
+
 .io-actions {
   display: flex;
   gap: 8px;
@@ -218,11 +237,39 @@ button {
   margin-bottom: 10px;
 }
 
-.field input {
+.field input,
+.field select {
   padding: 6px 8px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
   font: inherit;
+  background: #fff;
+}
+
+.structural {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.structural.ok {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.structural.fail {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.structural small {
+  color: #6b7280;
 }
 
 .field-type {

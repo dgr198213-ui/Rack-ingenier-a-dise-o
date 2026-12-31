@@ -1,11 +1,30 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
-import type { Box3D, RackInstance, RenderMode } from '../types'
+import type { Box3D, CameraPreset, RackInstance, RenderMode } from '../types'
 import { RACK_TYPE_COLORS } from '../catalog'
 import { rackBoxes, rackTransform } from '../geometry'
+
+interface CameraRigProps {
+  preset: CameraPreset
+}
+
+function CameraRig({ preset }: CameraRigProps) {
+  const camera = useThree((s) => s.camera)
+  const controls = useThree((s) => s.controls) as unknown as
+    | { target: THREE.Vector3; update: () => void }
+    | null
+  useEffect(() => {
+    camera.position.set(...preset.position)
+    if (controls) {
+      controls.target.set(...preset.target)
+      controls.update()
+    }
+  }, [preset, camera, controls])
+  return null
+}
 
 interface InstancedBoxesProps {
   boxes: Box3D[]
@@ -81,9 +100,10 @@ interface Props {
   selectedId: string | null
   onSelect: (id: string) => void
   renderMode: RenderMode
+  cameraPreset: CameraPreset
 }
 
-export default function Viewer3D({ racks, selectedId, onSelect, renderMode }: Props) {
+export default function Viewer3D({ racks, selectedId, onSelect, renderMode, cameraPreset }: Props) {
   return (
     <div className="viewer3d">
       <Canvas camera={{ position: [14, 12, 14], fov: 45 }}>
@@ -91,6 +111,7 @@ export default function Viewer3D({ racks, selectedId, onSelect, renderMode }: Pr
         <ambientLight intensity={0.7} />
         <directionalLight position={[15, 25, 10]} intensity={0.9} />
         <gridHelper args={[60, 60, '#9ca3af', '#d1d5db']} />
+        <CameraRig preset={cameraPreset} />
         {racks.map((rack) => (
           <RackMesh
             key={rack.id}
@@ -100,7 +121,7 @@ export default function Viewer3D({ racks, selectedId, onSelect, renderMode }: Pr
             onSelect={() => onSelect(rack.id)}
           />
         ))}
-        <OrbitControls makeDefault />
+        <OrbitControls makeDefault maxPolarAngle={Math.PI / 2 - 0.02} />
       </Canvas>
     </div>
   )

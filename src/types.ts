@@ -12,7 +12,14 @@ export interface RackParams {
   frameDepth: number
   depthPallets: number
   armLength: number
+  beamProfile: string
+  maxLoadPerLevelKg: number
+  maxLoadPerArmKg: number
 }
+
+export type NumericParamKey = {
+  [K in keyof RackParams]: RackParams[K] extends number ? K : never
+}[keyof RackParams]
 
 export interface RackInstance {
   id: string
@@ -23,6 +30,26 @@ export interface RackInstance {
   rotation: number
   visible: boolean
   params: RackParams
+}
+
+export interface RefShape {
+  id: string
+  points: [number, number][]
+}
+
+export interface PalletSlot {
+  id: string
+  rackId: string
+  rackName: string
+  level: number
+  bay: number
+  position: [number, number, number]
+}
+
+export interface CameraPreset {
+  nonce: number
+  position: [number, number, number]
+  target: [number, number, number]
 }
 
 export interface Box3D {

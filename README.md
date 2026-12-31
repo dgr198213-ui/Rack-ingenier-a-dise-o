@@ -38,7 +38,19 @@ npm run dev
    reach, VNA) y la altura de nave con holgura, y estima la capacidad en palets.
 7. El layout es **responsive**: en pantallas pequeñas los paneles se abren como
    cajones desde los botones del header.
-8. **Exportar/Importar JSON** para guardar y cargar layouts.
+8. **Importar/exportar DXF**: plano 2D con huellas de racks y geometría de
+   referencia importada (líneas, polilíneas y círculos), visible en la planta.
+9. **Exportar STL** (binario) además de GLTF desde la vista 3D.
+10. **Verificación estructural simplificada** por rack con catálogo de perfiles
+    IPE (acero S275): tensión, flecha y utilización; se integra en las alertas.
+    No sustituye un FEA validado.
+11. **Exportar posiciones de palet para WMS** en JSON y CSV, con coordenadas
+    mundiales según rotación de cada rack.
+12. **Herramienta Medir** en planta 2D (dos clics, distancia en mm) y **presets
+    de cámara** (Iso, Planta, Frontal, Lateral) con restricción de órbita sobre
+    el suelo.
+13. **Exportar/Importar JSON** del proyecto (racks + referencias), compatible con
+    layouts previos.
 
 ## Estructura
 
