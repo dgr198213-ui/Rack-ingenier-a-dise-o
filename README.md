@@ -54,4 +54,5 @@ npm run typecheck  # solo TypeScript
 
 - `.github/workflows/ci.yml`: `npm ci`, typecheck y build en pushes y pull requests.
 - `.github/workflows/pages.yml`: despliegue en GitHub Pages (GitHub Actions) con
-  push a `main` o `vibe/**`, y dispatch manual.
+  push a `main` y dispatch manual. El entorno `github-pages` solo permite
+  despliegues desde `main` (reglas de protección de entorno).
