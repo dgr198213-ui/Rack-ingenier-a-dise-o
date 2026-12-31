@@ -1,6 +1,7 @@
 import type { ForkliftType, RackInstance } from './types'
 import { FORKLIFT_OPTIONS } from './catalog'
 import { bboxOf } from './placement'
+import { checkRackStructure } from './structural'
 
 export interface ValidationIssue {
   rackIds: string[]
@@ -24,6 +25,13 @@ export function validateLayout(
       issues.push({
         rackIds: [rack.id],
         message: `"${rack.name}" supera la altura de nave con holgura de ${CLEARANCE_MM} mm`,
+      })
+    }
+    const structure = checkRackStructure(rack.type, rack.params)
+    if (!structure.ok) {
+      issues.push({
+        rackIds: [rack.id],
+        message: `"${rack.name}" no cumple la verificación estructural simplificada (σ ${structure.stressMPa.toFixed(0)} MPa, flecha ${structure.deflectionMm.toFixed(1)} mm)`,
       })
     }
   }

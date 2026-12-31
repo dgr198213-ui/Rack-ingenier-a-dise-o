@@ -1,8 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import type { ForkliftType, RackInstance, RackParams, RackType, RenderMode } from './types'
+import type { CameraPreset, ForkliftType, RackInstance, RackParams, RackType, RefShape, RenderMode } from './types'
 import { DEFAULT_PARAMS, RACK_TYPE_LABELS } from './catalog'
-import { exportRacks, readRacksFile } from './io'
-import { exportRacksGLTF } from './exporter3d'
+import { exportProject, readProjectFile } from './io'
+import { exportRacksGLTF, exportRacksSTL } from './exporter3d'
+import { exportDXF } from './exporter2d'
+import { parseDXF } from './importer2d'
+import { exportWMS } from './wms'
 import { findFreePosition } from './placement'
 import { palletCapacity } from './geometry'
 import { validateLayout } from './validation'
@@ -14,8 +17,16 @@ import StatusBar from './components/StatusBar'
 
 let counter = 0
 
+const CAMERA_PRESETS: { label: string; position: [number, number, number]; target: [number, number, number] }[] = [
+  { label: 'Iso', position: [14, 12, 14], target: [3, 2, 3] },
+  { label: 'Planta', position: [3, 30, 3.01], target: [3, 0, 3] },
+  { label: 'Frontal', position: [3, 6, 25], target: [3, 3, 3] },
+  { label: 'Lateral', position: [25, 6, 3], target: [3, 3, 3] },
+]
+
 export default function App() {
   const [racks, setRacks] = useState<RackInstance[]>([])
+  const [references, setReferences] = useState<RefShape[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [view, setView] = useState<'2d' | '3d' | 'split'>('2d')
   const [renderMode, setRenderMode] = useState<RenderMode>('solid')
@@ -23,6 +34,12 @@ export default function App() {
   const [warehouseHeight, setWarehouseHeight] = useState(12000)
   const [showCatalog, setShowCatalog] = useState(() => window.innerWidth > 900)
   const [showProperties, setShowProperties] = useState(() => window.innerWidth > 900)
+  const [measureActive, setMeasureActive] = useState(false)
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>({
+    nonce: 0,
+    position: [14, 12, 14],
+    target: [3, 2, 3],
+  })
 
   const addRack = useCallback((type: RackType) => {
     counter += 1
@@ -69,13 +86,25 @@ export default function App() {
     setSelectedId((prev) => (prev === id ? null : prev))
   }, [])
 
-  const onImportFile = useCallback((file: File) => {
-    readRacksFile(file)
-      .then((imported) => {
-        setRacks(imported)
+  const onImportProject = useCallback((file: File) => {
+    readProjectFile(file)
+      .then((project) => {
+        setRacks(project.racks)
+        setReferences(project.references)
         setSelectedId(null)
       })
       .catch(() => alert('No se pudo importar el archivo JSON'))
+  }, [])
+
+  const onImportDXF = useCallback((file: File) => {
+    file
+      .text()
+      .then((text) => setReferences((prev) => [...prev, ...parseDXF(text)]))
+      .catch(() => alert('No se pudo importar el archivo DXF'))
+  }, [])
+
+  const applyCameraPreset = useCallback((preset: (typeof CAMERA_PRESETS)[number]) => {
+    setCameraPreset((prev) => ({ nonce: prev.nonce + 1, position: preset.position, target: preset.target }))
   }, [])
 
   const visibleRacks = useMemo(() => racks.filter((r) => r.visible), [racks])
@@ -105,6 +134,16 @@ export default function App() {
             Split 2D/3D
           </button>
         </div>
+        <div className="view-toggle">
+          <button className={showCatalog ? 'active' : ''} onClick={() => setShowCatalog((v) => !v)}>
+            Catálogo
+          </button>
+          <button className={showProperties ? 'active' : ''} onClick={() => setShowProperties((v) => !v)}>
+            Propiedades
+          </button>
+        </div>
+      </header>
+      <div className="toolbar">
         {show3d && (
           <div className="view-toggle">
             <button className={renderMode === 'solid' ? 'active' : ''} onClick={() => setRenderMode('solid')}>
@@ -118,16 +157,22 @@ export default function App() {
             </button>
           </div>
         )}
+        {show3d && (
+          <div className="view-toggle">
+            {CAMERA_PRESETS.map((preset) => (
+              <button key={preset.label} onClick={() => applyCameraPreset(preset)}>
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="view-toggle">
-          <button className={showCatalog ? 'active' : ''} onClick={() => setShowCatalog((v) => !v)}>
-            Catálogo
-          </button>
-          <button className={showProperties ? 'active' : ''} onClick={() => setShowProperties((v) => !v)}>
-            Propiedades
+          <button className={measureActive ? 'active' : ''} onClick={() => setMeasureActive((v) => !v)}>
+            Medir
           </button>
         </div>
         <div className="io-actions">
-          <button onClick={() => exportRacks(racks)}>Exportar JSON</button>
+          <button onClick={() => exportProject(racks, references)}>Exportar JSON</button>
           <label className="file-label">
             Importar JSON
             <input
@@ -135,14 +180,30 @@ export default function App() {
               accept="application/json"
               onChange={(e) => {
                 const file = e.target.files?.[0]
-                if (file) onImportFile(file)
+                if (file) onImportProject(file)
                 e.target.value = ''
               }}
             />
           </label>
-          {show3d && <button onClick={() => exportRacksGLTF(visibleRacks)}>Exportar GLTF</button>}
+          <button onClick={() => exportDXF(racks, references)}>Exportar DXF</button>
+          <label className="file-label">
+            Importar DXF
+            <input
+              type="file"
+              accept=".dxf"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) onImportDXF(file)
+                e.target.value = ''
+              }}
+            />
+          </label>
+          {show3d && <button onClick={() => exportRacksGLTF(visibleRacks)}>GLTF</button>}
+          {show3d && <button onClick={() => exportRacksSTL(visibleRacks)}>STL</button>}
+          <button onClick={() => exportWMS(racks, 'json')}>WMS JSON</button>
+          <button onClick={() => exportWMS(racks, 'csv')}>WMS CSV</button>
         </div>
-      </header>
+      </div>
       <div className="app-body">
         {showCatalog && (
           <Sidebar
@@ -158,14 +219,22 @@ export default function App() {
           {(view === '2d' || view === 'split') && (
             <FloorPlan2D
               racks={visibleRacks}
+              references={references}
               selectedId={selectedId}
               onSelect={setSelectedId}
               onMove={moveRack}
               issues={issues}
+              measureActive={measureActive}
             />
           )}
           {show3d && (
-            <Viewer3D racks={visibleRacks} selectedId={selectedId} onSelect={setSelectedId} renderMode={renderMode} />
+            <Viewer3D
+              racks={visibleRacks}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              renderMode={renderMode}
+              cameraPreset={cameraPreset}
+            />
           )}
         </main>
         {showProperties && (
