@@ -1,4 +1,4 @@
-import type { RackParams, RackType } from './types'
+import type { ForkliftType, RackParams, RackType } from './types'
 
 export const RACK_TYPES: RackType[] = ['selective', 'drive-in', 'push-back', 'pallet-shuttle', 'cantilever']
 
@@ -25,6 +25,12 @@ export const DEFAULT_PARAMS: Record<RackType, RackParams> = {
   'pallet-shuttle': { levels: 4, bays: 2, bayWidth: 2700, frameHeight: 12000, frameDepth: 1100, depthPallets: 8, armLength: 1200 },
   cantilever: { levels: 3, bays: 2, bayWidth: 3000, frameHeight: 8000, frameDepth: 1200, depthPallets: 1, armLength: 1800 },
 }
+
+export const FORKLIFT_OPTIONS: { value: ForkliftType; label: string; minAisleWidth: number }[] = [
+  { value: 'counterbalanced', label: 'Contrabalanceado', minAisleWidth: 3500 },
+  { value: 'reach', label: 'Reach truck', minAisleWidth: 2700 },
+  { value: 'vna', label: 'VNA', minAisleWidth: 1800 },
+]
 
 export const PARAM_LABELS: Record<keyof RackParams, string> = {
   levels: 'Niveles',

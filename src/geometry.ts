@@ -1,4 +1,4 @@
-import type { Box3D, Footprint, RackParams, RackType } from './types'
+import type { Box3D, Footprint, RackInstance, RackParams, RackType } from './types'
 
 export const PALLET_DEPTH_MM = 1200
 
@@ -12,7 +12,7 @@ const ARM_THICK_MM = 100
 
 const m = (mm: number) => mm / 1000
 
-export function rackFootprint(type: RackType, p: RackParams): Footprint {
+function baseFootprint(type: RackType, p: RackParams): Footprint {
   const width = p.bays * p.bayWidth
   switch (type) {
     case 'selective':
@@ -23,6 +23,39 @@ export function rackFootprint(type: RackType, p: RackParams): Footprint {
       return { width, depth: Math.max(p.frameDepth, p.depthPallets * PALLET_DEPTH_MM) }
     case 'cantilever':
       return { width, depth: 2 * p.armLength }
+  }
+}
+
+export function rackFootprint(type: RackType, p: RackParams, rotation = 0): Footprint {
+  const base = baseFootprint(type, p)
+  return rotation % 180 === 0 ? base : { width: base.depth, depth: base.width }
+}
+
+export function rackTransform(rack: RackInstance): { position: [number, number, number]; rotationY: number } {
+  const base = baseFootprint(rack.type, rack.params)
+  const w = m(base.width)
+  const d = m(base.depth)
+  const x = m(rack.x)
+  const z = m(rack.y)
+  switch (rack.rotation % 360) {
+    case 90:
+      return { position: [x, 0, z + w], rotationY: Math.PI / 2 }
+    case 180:
+      return { position: [x + w, 0, z + d], rotationY: Math.PI }
+    case 270:
+      return { position: [x + d, 0, z], rotationY: -Math.PI / 2 }
+    default:
+      return { position: [x, 0, z], rotationY: 0 }
+  }
+}
+
+export function palletCapacity(type: RackType, p: RackParams): number {
+  switch (type) {
+    case 'selective':
+    case 'cantilever':
+      return p.levels * p.bays * 2
+    default:
+      return p.levels * p.bays * p.depthPallets
   }
 }
 

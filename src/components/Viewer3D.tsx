@@ -3,20 +3,31 @@ import { Canvas } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
-import type { Box3D, RackInstance } from '../types'
+import type { Box3D, RackInstance, RenderMode } from '../types'
 import { RACK_TYPE_COLORS } from '../catalog'
-import { rackBoxes } from '../geometry'
+import { rackBoxes, rackTransform } from '../geometry'
 
 interface InstancedBoxesProps {
   boxes: Box3D[]
   color: string
+  mode: RenderMode
   onSelect: () => void
 }
 
-function InstancedBoxes({ boxes, color, onSelect }: InstancedBoxesProps) {
+function InstancedBoxes({ boxes, color, mode, onSelect }: InstancedBoxesProps) {
   const ref = useRef<THREE.InstancedMesh>(null)
   const geometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), [])
-  const material = useMemo(() => new THREE.MeshStandardMaterial({ color }), [color])
+  const material = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial(
+        mode === 'wireframe'
+          ? { color, wireframe: true }
+          : mode === 'shaded'
+            ? { color, metalness: 0.6, roughness: 0.3 }
+            : { color, metalness: 0.1, roughness: 0.8 },
+      ),
+    [color, mode],
+  )
 
   useLayoutEffect(() => {
     const mesh = ref.current
@@ -50,15 +61,17 @@ function InstancedBoxes({ boxes, color, onSelect }: InstancedBoxesProps) {
 interface RackMeshProps {
   rack: RackInstance
   selected: boolean
+  mode: RenderMode
   onSelect: () => void
 }
 
-function RackMesh({ rack, selected, onSelect }: RackMeshProps) {
+function RackMesh({ rack, selected, mode, onSelect }: RackMeshProps) {
   const boxes = useMemo(() => rackBoxes(rack.type, rack.params), [rack.type, rack.params])
+  const transform = useMemo(() => rackTransform(rack), [rack])
   const color = selected ? '#f97316' : RACK_TYPE_COLORS[rack.type]
   return (
-    <group position={[rack.x / 1000, 0, rack.y / 1000]}>
-      <InstancedBoxes boxes={boxes} color={color} onSelect={onSelect} />
+    <group position={transform.position} rotation={[0, transform.rotationY, 0]}>
+      <InstancedBoxes boxes={boxes} color={color} mode={mode} onSelect={onSelect} />
     </group>
   )
 }
@@ -67,9 +80,10 @@ interface Props {
   racks: RackInstance[]
   selectedId: string | null
   onSelect: (id: string) => void
+  renderMode: RenderMode
 }
 
-export default function Viewer3D({ racks, selectedId, onSelect }: Props) {
+export default function Viewer3D({ racks, selectedId, onSelect, renderMode }: Props) {
   return (
     <div className="viewer3d">
       <Canvas camera={{ position: [14, 12, 14], fov: 45 }}>
@@ -82,6 +96,7 @@ export default function Viewer3D({ racks, selectedId, onSelect }: Props) {
             key={rack.id}
             rack={rack}
             selected={rack.id === selectedId}
+            mode={renderMode}
             onSelect={() => onSelect(rack.id)}
           />
         ))}

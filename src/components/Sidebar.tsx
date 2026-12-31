@@ -7,9 +7,10 @@ interface Props {
   onAdd: (type: RackType) => void
   onSelect: (id: string) => void
   onRemove: (id: string) => void
+  onToggleVisibility: (id: string) => void
 }
 
-export default function Sidebar({ racks, selectedId, onAdd, onSelect, onRemove }: Props) {
+export default function Sidebar({ racks, selectedId, onAdd, onSelect, onRemove, onToggleVisibility }: Props) {
   return (
     <aside className="sidebar">
       <section>
@@ -34,6 +35,14 @@ export default function Sidebar({ racks, selectedId, onAdd, onSelect, onRemove }
                 <button className="rack-name" onClick={() => onSelect(r.id)}>
                   <span className="color-dot" style={{ background: RACK_TYPE_COLORS[r.type] }} />
                   {r.name}
+                </button>
+                <button
+                  className="icon-button"
+                  title={r.visible ? 'Ocultar' : 'Mostrar'}
+                  style={{ opacity: r.visible ? 1 : 0.35 }}
+                  onClick={() => onToggleVisibility(r.id)}
+                >
+                  👁
                 </button>
                 <button className="icon-button" title="Eliminar" onClick={() => onRemove(r.id)}>
                   ×

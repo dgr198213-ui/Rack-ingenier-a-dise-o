@@ -1,5 +1,9 @@
 export type RackType = 'selective' | 'drive-in' | 'push-back' | 'pallet-shuttle' | 'cantilever'
 
+export type ForkliftType = 'counterbalanced' | 'reach' | 'vna'
+
+export type RenderMode = 'solid' | 'shaded' | 'wireframe'
+
 export interface RackParams {
   levels: number
   bays: number
@@ -16,6 +20,8 @@ export interface RackInstance {
   name: string
   x: number
   y: number
+  rotation: number
+  visible: boolean
   params: RackParams
 }
 

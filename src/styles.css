@@ -28,7 +28,8 @@ button {
 .app-header {
   display: flex;
   align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   padding: 8px 16px;
   background: #1f2937;
   color: #fff;
@@ -44,6 +45,7 @@ button {
 .view-toggle {
   display: flex;
   gap: 4px;
+  flex-wrap: wrap;
 }
 
 .view-toggle button {
@@ -62,6 +64,7 @@ button {
 .io-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .io-actions button,
@@ -82,6 +85,7 @@ button {
   display: flex;
   flex: 1;
   min-height: 0;
+  position: relative;
 }
 
 .sidebar {
@@ -156,6 +160,7 @@ button {
   align-items: center;
   gap: 8px;
   flex: 1;
+  min-width: 0;
   background: none;
   border: none;
   padding: 6px;
@@ -168,13 +173,13 @@ button {
 .icon-button {
   background: none;
   border: none;
-  color: #9ca3af;
-  font-size: 18px;
-  padding: 0 8px;
+  color: #6b7280;
+  font-size: 16px;
+  padding: 0 6px;
 }
 
 .icon-button:hover {
-  color: #dc2626;
+  color: #111827;
 }
 
 .hint {
@@ -185,11 +190,13 @@ button {
 .viewport {
   flex: 1;
   min-width: 0;
+  display: flex;
 }
 
 .floorplan,
 .viewer3d {
-  width: 100%;
+  flex: 1 1 0;
+  min-width: 0;
   height: 100%;
 }
 
@@ -224,15 +231,112 @@ button {
   margin: 0 0 10px;
 }
 
+.secondary,
 .danger {
   width: 100%;
   padding: 8px;
-  border: 1px solid #fecaca;
   border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.secondary {
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.secondary:hover {
+  background: #dbeafe;
+}
+
+.danger {
+  border: 1px solid #fecaca;
   background: #fef2f2;
   color: #dc2626;
 }
 
 .danger:hover {
   background: #fee2e2;
+}
+
+.statusbar {
+  background: #f9fafb;
+  border-top: 1px solid #e5e7eb;
+  padding: 6px 12px;
+  font-size: 13px;
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+.statusbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.statusbar-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #374151;
+}
+
+.statusbar-controls select,
+.statusbar-controls input {
+  font: inherit;
+  padding: 2px 6px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+}
+
+.statusbar-controls input {
+  width: 90px;
+}
+
+.alert-count.error {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.statusbar-alerts {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #b91c1c;
+}
+
+@media (max-width: 900px) {
+  .app-header h1 {
+    font-size: 14px;
+    flex-basis: 100%;
+  }
+
+  .sidebar,
+  .properties {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 20;
+    width: 280px;
+    box-shadow: 0 0 16px rgba(0, 0, 0, 0.3);
+  }
+
+  .sidebar {
+    left: 0;
+  }
+
+  .properties {
+    right: 0;
+  }
+
+  .viewport.split {
+    flex-direction: column;
+  }
+
+  .viewport.split .floorplan,
+  .viewport.split .viewer3d {
+    flex: none;
+    width: 100%;
+    height: 50%;
+  }
 }

@@ -19,7 +19,9 @@ export function readRacksFile(file: File): Promise<RackInstance[]> {
         const parsed = JSON.parse(String(reader.result))
         const racks = Array.isArray(parsed) ? parsed : parsed.racks
         if (!Array.isArray(racks)) throw new Error('formato inválido')
-        resolve(racks as RackInstance[])
+        resolve(
+          racks.map((r) => ({ rotation: 0, visible: true, ...r })) as RackInstance[],
+        )
       } catch (e) {
         reject(e)
       }
