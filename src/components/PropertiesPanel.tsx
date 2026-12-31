@@ -5,10 +5,11 @@ interface Props {
   rack: RackInstance | null
   onRename: (id: string, name: string) => void
   onUpdateParams: (id: string, params: Partial<RackParams>) => void
+  onRotate: (id: string) => void
   onRemove: (id: string) => void
 }
 
-export default function PropertiesPanel({ rack, onRename, onUpdateParams, onRemove }: Props) {
+export default function PropertiesPanel({ rack, onRename, onUpdateParams, onRotate, onRemove }: Props) {
   if (!rack) {
     return (
       <aside className="properties">
@@ -27,7 +28,9 @@ export default function PropertiesPanel({ rack, onRename, onUpdateParams, onRemo
         Nombre
         <input value={rack.name} onChange={(e) => onRename(rack.id, e.target.value)} />
       </label>
-      <p className="field-type">Tipo: {RACK_TYPE_LABELS[rack.type]}</p>
+      <p className="field-type">
+        Tipo: {RACK_TYPE_LABELS[rack.type]} · Rotación: {rack.rotation}°
+      </p>
       {keys.map((key) => (
         <label key={key} className="field">
           {PARAM_LABELS[key]}
@@ -44,6 +47,9 @@ export default function PropertiesPanel({ rack, onRename, onUpdateParams, onRemo
           />
         </label>
       ))}
+      <button className="secondary" onClick={() => onRotate(rack.id)}>
+        Rotar 90°
+      </button>
       <button className="danger" onClick={() => onRemove(rack.id)}>
         Eliminar rack
       </button>

@@ -27,12 +27,18 @@ npm install
 npm run dev
 ```
 
-1. Agrega racks desde el catálogo lateral.
-2. En la **Planta 2D** arrastra los racks; se ajustan a la rejilla de 500 mm.
-3. Cambia a **Vista 3D** para orbitar e inspeccionar la geometría paramétrica.
-4. Edita parámetros (niveles, bahías, dimensiones, palets en profundidad) en el
-   panel de propiedades; ambas vistas se sincronizan.
-5. **Exportar/Importar JSON** para guardar y cargar layouts.
+1. Agrega racks desde el catálogo lateral; se colocan automáticamente sin solaparse.
+2. En la **Planta 2D** arrastra los racks; snapping a rejilla de 500 mm y a bordes/
+   centros de otros racks. Cada rack muestra sus cotas (ancho × profundidad).
+3. Modos de vista: **Planta 2D**, **Vista 3D** o **Split 2D/3D** sincronizados.
+4. En 3D alterna modos **Sólido**, **Sombreado** y **Alámbrico**, y exporta a **GLTF**.
+5. Edita parámetros, **rota 90°** u **oculta** racks desde el panel de propiedades
+   y la lista lateral; ambas vistas se sincronizan.
+6. La **barra de estado** valida pasillos según el montacargas (contrabalanceado,
+   reach, VNA) y la altura de nave con holgura, y estima la capacidad en palets.
+7. El layout es **responsive**: en pantallas pequeñas los paneles se abren como
+   cajones desde los botones del header.
+8. **Exportar/Importar JSON** para guardar y cargar layouts.
 
 ## Estructura
 
