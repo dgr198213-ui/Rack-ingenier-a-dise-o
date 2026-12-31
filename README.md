@@ -29,7 +29,7 @@ npm run dev
 
 1. Agrega racks desde el catálogo lateral.
 2. En la **Planta 2D** arrastra los racks; se ajustan a la rejilla de 500 mm.
-3. Cambia a **Vista 3D** para orbitar y inspeccionar la geometría paramétrica.
+3. Cambia a **Vista 3D** para orbitar e inspeccionar la geometría paramétrica.
 4. Edita parámetros (niveles, bahías, dimensiones, palets en profundidad) en el
    panel de propiedades; ambas vistas se sincronizan.
 5. **Exportar/Importar JSON** para guardar y cargar layouts.
@@ -49,3 +49,9 @@ npm run dev        # servidor de desarrollo
 npm run build      # typecheck + build de producción
 npm run typecheck  # solo TypeScript
 ```
+
+## CI y despliegue
+
+- `.github/workflows/ci.yml`: `npm ci`, typecheck y build en pushes y pull requests.
+- `.github/workflows/pages.yml`: despliegue en GitHub Pages (GitHub Actions) con
+  push a `main` o `vibe/**`, y dispatch manual.
